@@ -604,7 +604,8 @@ def app_json_to_config(data: dict | str, schema: dict[str, Any], tmap: dict[str,
         if isinstance(c, dict) and (c.get("brand") or c.get("model")):
             extra = ""
             if key == "battery" and c.get("batteryAh"):
-                extra = f", {c.get('batteryCount', '')} x {c.get('batteryAh')} Ah".replace(", x", ",")
+                count = f"{c['batteryCount']} x " if c.get("batteryCount") else ""
+                extra = f", {count}{c['batteryAh']} Ah"
             header.append(f"#     {label}: {c.get('brand', '')} {c.get('model', '')}{extra}".rstrip())
             if c.get("notes"):
                 header += _comment_lines(f"{label} notes: {c['notes']}")
@@ -819,7 +820,9 @@ def _app_write(target: dict, rel: str, kind: str, m: dict, value: str, fspec: di
         return
     if kind == "bool":
         v = _safe_int(value)
-        if v not in (0, 1):
+        if v is None:
+            notes.append(Note("warn", f"value '{value}' is not a whole number; exported as off.", where))
+        elif v not in (0, 1):
             notes.append(Note("warn", f"value {value} cannot be shown as on/off in the app file; exported as on.", where))
         _set_path(target, rel, bool(v))
         return

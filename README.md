@@ -40,6 +40,17 @@ For users editing a Wakespeed config file:
 - **Apply to file** — on any page, commits edits and saves the whole config (prompts Save As only when no path is set yet). Unedited lines stay byte-identical.
 - **Password safety** — the Reg Password field never shows the file's password; leave it empty to leave the device password unchanged. Apply asks for confirmation before writing a password change.
 
+### Getting a config on and off the regulator
+
+WS500 Util never talks to the regulator itself. It works with files and with text you follow in PuTTY or the Wakespeed app:
+
+- **Import > Regulator readout (PuTTY log)** — read your regulator with PuTTY (`$RAS:@`, `$RCP:7@`, `$RCP:8@`), save the log, import it. You get a config file and a report of where each value came from. Works for the Standard WS500 and the WS500 Pro, from a PC, Mac or Android phone. **Help > How to read the config** has the steps.
+- **Send > Instructions for PuTTY** — the exact lines to paste for your file, in a safe order, with warnings (lockout, password, line length) and the restart command last.
+- **Import > Wakespeed app file** — open a `.json` configuration shared from the Wakespeed app.
+- **Send > Export Wakespeed app file** (experimental) — write a `.json` to share to the app, which sends it over Bluetooth (WS500 Pro) or USB on Android.
+
+The same features are in the browser version and on the command line (`python ws_transfer.py --help`). Background on the regulator, the config format, the app and every connection option: [docs/](docs/README.md).
+
 ### Known limits
 
 - Amp fields are shown and edited in file units (relative to a 500Ah battery). The regulator applies the battery-capacity multiplier at runtime; this app does not auto-scale them.
@@ -81,9 +92,12 @@ python ws500_util.py
 
 ```
 python test_roundtrip.py
+python test_transfer.py
 ```
 
-Headless tests covering: parsing, byte-identical no-edit round-trip, single-field edit produces a single-line diff, voltage display/save conversion, validation rejection, save-twice idempotency, CRLF round-trip, `set_header_block` line-index shifting, type-aware value comparison, `gt`/`gte`/`lt`/`lte` operators, RPM bucket prefix derivation, and header canonicalization.
+`test_transfer.py` covers the readout import, send instructions and Wakespeed app JSON, and checks the expected outputs in `testdata/golden/`.
+
+`test_roundtrip.py` is headless and covers: parsing, byte-identical no-edit round-trip, single-field edit produces a single-line diff, voltage display/save conversion, validation rejection, save-twice idempotency, CRLF round-trip, `set_header_block` line-index shifting, type-aware value comparison, `gt`/`gte`/`lt`/`lte` operators, RPM bucket prefix derivation, and header canonicalization.
 
 ### Packaging
 

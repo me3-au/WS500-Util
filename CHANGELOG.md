@@ -4,6 +4,26 @@ All notable changes to this project. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Import > Regulator readout (PuTTY log):** turns the regulator's replies to
+  `$RAS:@`, `$RCP:7@`, `$RCP:8@` into a config file, with a report of where
+  every value came from and what to check. The password is never imported, and
+  a command with nothing from the log is left out rather than filled with defaults.
+- **Import > Wakespeed app file (.json):** converts a configuration shared from
+  the Wakespeed app.
+- **Send > Instructions for PuTTY / terminal:** step-by-step text with the
+  exact lines to paste (`$DEP` first, `$RBT:@` last) and warnings for the file
+  (lockout, password, line length, profile selection). Copy or save as text.
+- **Send > Export Wakespeed app file (experimental):** writes an app JSON,
+  keeping everything else from an imported app file.
+- **Help > How to read the config** and **Getting a config out of the Wakespeed app**.
+- **File > Open** and **File > Save as**.
+- `ws_transfer.py` (also a command-line tool) and `ws_transfer_map.json`.
+- `docs/`: WS500 overview, config file format, status readout, Wakespeed app,
+  transfer mapping, PuTTY guide, connectivity options, references.
+
 ## [1.0.2] - 2026-05-17
 
 ### Changed

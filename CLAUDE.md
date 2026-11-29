@@ -28,8 +28,13 @@ Editor for Wakespeed WS500 / WS500-Pro config files (`$XXX:` / `$CPx:n` lines, p
 - `_version.py` - runtime app metadata (version, author, license, target guide version). Read by `ws500_util.py` for the window title and About dialog.
 - `version_info.txt` - PyInstaller Windows VERSIONINFO template. Embedded into the .exe at build time. Keep in lockstep with `_version.py`.
 - `test_roundtrip.py` - headless tests; do not import PySide6. Run before any build.
+- `ws_transfer.py` - Qt-free transfer engine: PuTTY readout -> config, config -> send instructions / paste lines, Wakespeed app JSON <-> config. Also a CLI (`python ws_transfer.py readout|send|from-app|to-app|how-to-read`). **Never opens a serial port or Bluetooth link.**
+- `ws_transfer_map.json` - status-string layouts, field mapping (readout + app JSON) and the instruction wording. Shared with the browser version, so keep it backward compatible. Evidence per entry: `docs/TRANSFER_MAPPING.md`.
+- `test_transfer.py` - headless transfer tests. Also writes/compares `testdata/golden/` (`WS500_UPDATE_GOLDEN=1 python test_transfer.py` regenerates them after an intended output change); the browser version's tests compare against the same files.
+- `testdata/` - synthetic fixtures (readout log, the guide's `CST;` example, app-style JSON). Never put a real password or an unredacted user file here.
+- `docs/` - what we know about the WS500, the config format, the readout, the Wakespeed app, PuTTY steps, connectivity options and references. Start at `docs/README.md`.
 - `samples/` - example configs (`ALT_APS160v14.txt`).
-- A separate browser version (not in this repo) reads `ws_schema.json`, `samples/` and `_version.py` from this repo's `main`. Keep the schema format backward compatible, and never add web code here.
+- A separate browser version (not in this repo) reads `ws_schema.json`, `ws_transfer_map.json`, `samples/`, `testdata/` and `_version.py` from this repo's `main`. Keep those formats backward compatible, and never add web code here.
 - `CHANGELOG.md`, `LICENSE` (GPL-3.0), `README.md` - release history, license text, user-facing docs.
 
 **Python 3.10+** required (uses `X | None` runtime annotations).
@@ -42,7 +47,8 @@ Editor for Wakespeed WS500 / WS500-Pro config files (`$XXX:` / `$CPx:n` lines, p
 4. **Validation is against file-units**, not display-units. For voltage spinboxes the displayed range is `min*sv .. max*sv`; the saved string is `editor_value / sv` formatted with `decimals`.
 5. **Password field is sensitive.** Reg Password on `$SCN` starts empty regardless of file content (empty = "leave existing device password unchanged" per guide v2.6.1 p.74). Page-load + Apply does NOT silently rewrite the device password; a value is only written if the user explicitly typed one. Any password change opens a confirmation dialog.
 6. **Sample must not ship a real password.** `samples/ALT_APS160v14.txt` `$SCN` line ends with `,@` (empty password slot). Do NOT restore `1234` or any other literal value.
-7. **CRLF preserved.** `ConfigFile.newline` is detected at parse and used by `render_file` / `save_file` (`newline=""` to suppress Python's translation). CRLF input round-trips byte-identical (`test_roundtrip_crlf`).
+7. **Transfer never touches the device and never imports a password.** Readout and app imports leave the `$SCN` password slot empty; a command with no values from the source is left out rather than filled with defaults (a line of defaults would reset the regulator if sent). Send instructions put `$DEP` first and move `$SCO` last when it sets a lockout.
+8. **CRLF preserved.** `ConfigFile.newline` is detected at parse and used by `render_file` / `save_file` (`newline=""` to suppress Python's translation). CRLF input round-trips byte-identical (`test_roundtrip_crlf`).
 
 ## Schema field conventions (`ws_schema.json`)
 
@@ -157,8 +163,8 @@ When adding a new dependency:
   Each state field is set by its dedicated method (e.g. `set_constraint_error`, `set_info_text`) which then calls `_render_note`. Higher-priority messages temporarily mask lower-priority ones; when they clear, the lower message reappears.
 - Field descriptions are rendered as `Qt.RichText` (HTML allowed) and capped at 800px wide so long text wraps onto multiple lines instead of stretching across wide windows.
 - The Summary page hosts the canonical editable **Configuration name**, mirrored to `$SCN` Reg Name, the window title, and the Save As default filename. It also holds an editable header notes block (canonicalized via `wc.canonicalize_header` on Apply — every line must start with `#` or `.`) and a "Generate New Summary" button that writes a fresh notes block listing every non-default field.
-- **Apply = Save.** "Apply to file" on a command page or the Summary page writes the whole config to disk (prompts Save As only when no path is set). There is no separate Save menu.
-- File menu has only Quit; Help menu has only About. On app launch, a file-open dialog appears defaulting to the folder the app itself lives in (the exe folder for frozen builds, the source folder when running from source). If the user cancels, the app stays empty.
+- **Apply = Save.** "Apply to file" on a command page or the Summary page writes the whole config to disk (prompts Save As only when no path is set). There is no separate Save action; File > Save as exists for imported configs and copies.
+- Menus: File (Open, Save as, Quit), Import (Regulator readout, Wakespeed app file), Send (Instructions for PuTTY, Export Wakespeed app file - experimental), Help (How to read the config, Getting a config out of the Wakespeed app, About). Imports show the import report (`TextDialog`), then open as a new unsaved config; Save as exists because an imported config may not need an edit before saving. `MainWindow.app_template` keeps an imported app JSON so export can start from it. On app launch, a file-open dialog appears defaulting to the folder the app itself lives in (the exe folder for frozen builds, the source folder when running from source). If the user cancels, the app stays empty.
 - Theme: `_resolve_theme()` picks readable color sets for light vs dark by inspecting `QPalette.Window` lightness at app start. Cross-command-sourced text (dynamic prefixes, bitmask computed value) uses the `dynamic` color so users can distinguish derived text from fixed schema text.
 
 ## Build a standalone Windows .exe with PyInstaller
@@ -179,6 +185,7 @@ pip install pyinstaller
 
 ```cmd
 python test_roundtrip.py
+python test_transfer.py
 ```
 
 All tests must pass. If any fail, stop and fix the parser/writer/schema before building.
@@ -189,6 +196,7 @@ All tests must pass. If any fail, stop and fix the parser/writer/schema before b
 pyinstaller --noconfirm --clean --windowed --name WS500Util ^
   --version-file version_info.txt ^
   --add-data "ws_schema.json;." ^
+  --add-data "ws_transfer_map.json;." ^
   --add-data "samples;samples" ^
   ws500_util.py
 ```
@@ -201,6 +209,7 @@ Output: `dist\WS500Util\WS500Util.exe` plus a folder of dependencies. Ship the w
 pyinstaller --noconfirm --clean --windowed --onefile --name WS500Util ^
   --version-file version_info.txt ^
   --add-data "ws_schema.json;." ^
+  --add-data "ws_transfer_map.json;." ^
   --add-data "samples;samples" ^
   ws500_util.py
 ```
@@ -235,6 +244,7 @@ Same flow on a Mac, but `--add-data` uses `:` not `;`. The `--version-file` flag
 ```bash
 pyinstaller --noconfirm --clean --windowed --name WS500Util \
   --add-data "ws_schema.json:." \
+  --add-data "ws_transfer_map.json:." \
   --add-data "samples:samples" \
   ws500_util.py
 ```
@@ -243,6 +253,7 @@ Output: `dist/WS500Util.app`. Notarization is a separate step.
 
 ## Common breakage
 
+- **`FileNotFoundError: ws_transfer_map.json`** at start-up -> same cause as the next item; the map ships next to the schema.
 - **`FileNotFoundError: ws_schema.json`** in the built exe -> `--add-data` was missing or used the wrong separator (`;` on Windows, `:` on Mac/Linux).
 - **Blank window / immediate exit** -> almost always a missing Qt plugin. Rebuild with `--clean` and check the console (drop `--windowed` temporarily so stderr is visible).
 - **`ModuleNotFoundError: PySide6.QtCore`** at runtime -> built from a venv where PySide6 wasn't installed. Re-run `pip install -r requirements.txt` inside the active venv.
@@ -270,6 +281,13 @@ Output: `dist/WS500Util.app`. Notarization is a separate step.
 ## Out of scope (don't add without asking)
 
 - Auto-update / online schema fetch.
-- Sending commands to a live regulator over serial / Bluetooth.
+- Sending commands to a live regulator over serial / Bluetooth (Paul, 2026-11-29: file and text routes only for now; see `docs/CONNECTIVITY_OPTIONS.md`).
 - Diff-before-save UI (mentioned in README "Known limits").
 - Amp-field battery-capacity scaling (deliberately deferred - see README).
+
+## Transfer (readout, PuTTY, Wakespeed app)
+
+- Engine: `ws_transfer.py`; data: `ws_transfer_map.json` (`layouts`, `fields`, `instructions`, `command_order`). The browser port must produce identical output - change both, regenerate the goldens, and run both test suites.
+- Readout layouts carry `""` at the guide's section separators. The parser refuses a whole status line when a separator position holds a value (layout mismatch) rather than guess.
+- App JSON entries are all `status: "inferred"` until checked against real app exports; export stays labelled experimental until then. To confirm one: add the redacted real file to `testdata/`, add a test, flip the status, update `docs/TRANSFER_MAPPING.md`.
+- Instruction text is data (`instructions.read/send/app_export/app_import`, `{PLACEHOLDER}` substitution). Don't name app-specific menu paths in it - the desktop and browser menus differ.
