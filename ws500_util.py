@@ -21,8 +21,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal, QPoint, QRect, QSize, QRegularExpression
-from PySide6.QtGui import QAction, QKeySequence, QFont, QPalette, QRegularExpressionValidator
+from PySide6.QtCore import Qt, Signal, QPoint, QRect, QSize, QRegularExpression, QUrl
+from PySide6.QtGui import QAction, QKeySequence, QFont, QPalette, QRegularExpressionValidator, QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QSplitter, QListWidget, QListWidgetItem,
     QStackedWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
@@ -34,6 +34,9 @@ from PySide6.QtWidgets import (
 import ws_config as wc
 import ws_transfer as wt
 import _version as ver
+
+# Task-based guide: reading and sending with PuTTY and the Wakespeed app.
+USER_GUIDE_URL = "https://github.com/me3-au/WS500-Util/blob/main/docs/USER_GUIDE.md"
 
 
 # ---------------------------------------------------------------------------
@@ -1670,7 +1673,7 @@ class TextDialog(QDialog):
         v.addWidget(self.view, 1)
         box = QDialogButtonBox()
         if copy_text is not None:
-            b = box.addButton("Copy lines to paste", QDialogButtonBox.ActionRole)
+            b = box.addButton("Copy lines", QDialogButtonBox.ActionRole)
             b.clicked.connect(lambda: self._copy(copy_text))
         b = box.addButton(copy_label, QDialogButtonBox.ActionRole)
         b.clicked.connect(lambda: self._copy(text))
@@ -1748,7 +1751,8 @@ class MainWindow(QMainWindow):
 
         m_help = self.menuBar().addMenu("&Help")
         self._add_action(m_help, "How to read the config (PuTTY)...", self.show_read_instructions)
-        self._add_action(m_help, "Getting a config out of the Wakespeed app...", self.show_app_import_help)
+        self._add_action(m_help, "Using the Wakespeed app...", self.show_app_help)
+        self._add_action(m_help, "User guide (opens in your browser)", self.open_user_guide)
         m_help.addSeparator()
         self._add_action(m_help, "&About", self._show_about)
 
@@ -1899,7 +1903,7 @@ class MainWindow(QMainWindow):
         lines = wt.paste_block(self.cf, self.schema_full)
         intro = (self._pending_edits_warning() +
                  "Follow these steps in PuTTY or a terminal app. WS500 Util does not talk to the "
-                 "regulator itself. 'Copy lines to paste' copies just the command lines, with $RBT:@ last.")
+                 "regulator itself. 'Copy lines' copies just the command lines, with $RBT:@ last.")
         TextDialog("Send to a WS500 - instructions", intro, text, self, copy_text=lines,
                    save_name=f"{name}-send-instructions.txt").exec()
 
@@ -1953,9 +1957,13 @@ class MainWindow(QMainWindow):
         TextDialog("How to read the config from a WS500", "", wt.read_instructions(self.transfer_map),
                    self, save_name="ws500-how-to-read.txt").exec()
 
-    def show_app_import_help(self):
-        TextDialog("Getting a config out of the Wakespeed app", "",
-                   wt.fill_template(self.transfer_map["instructions"]["app_import"], {}), self).exec()
+    def show_app_help(self):
+        ins = self.transfer_map["instructions"]
+        text = wt.fill_template(ins["app_import"], {}) + "\n\n\n" + wt.fill_template(ins["app_export"], {})
+        TextDialog("Using the Wakespeed app", "", text, self).exec()
+
+    def open_user_guide(self):
+        QDesktopServices.openUrl(QUrl(USER_GUIDE_URL))
 
     # -- name / title sync -------------------------------------------------
 

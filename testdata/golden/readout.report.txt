@@ -1,5 +1,6 @@
 Things to check
 ---------------
+(STOP = values were not used.  Check = look at this before you send.  Note = for information.)
 [Note] $CCN ShuntAtBat: CST reports what the regulator currently believes; normally the configured value.
 [Note] $SCN Enable Wireless: A Standard WS500 sends nothing here (no Bluetooth); the default 1 is used and the regulator ignores it.
 

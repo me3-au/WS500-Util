@@ -10,6 +10,7 @@ our own testing. Where something is inferred rather than documented, the page sa
 
 | Page | What it covers |
 |---|---|
+| [USER_GUIDE.md](USER_GUIDE.md) | **Start here.** Step by step: read a config off your regulator, send one to it, and move configs to and from the Wakespeed app |
 | [WS500_OVERVIEW.md](WS500_OVERVIEW.md) | The regulator: Standard vs Pro, ports, DIP switches, firmware, passwords, lockout |
 | [CONFIG_FILE_FORMAT.md](CONFIG_FILE_FORMAT.md) | The `$XXX:` config file: every command, scaling, rules for sending |
 | [STATUS_READOUT.md](STATUS_READOUT.md) | What the regulator prints back (`SCV;`, `CPE;` ...) and how a readout becomes a config file |
@@ -27,7 +28,7 @@ our own testing. Where something is inferred rather than documented, the page sa
 | Import a Wakespeed app file | Import > Wakespeed app file | Import > Wakespeed app file | `python ws_transfer.py from-app <json>` |
 | Instructions to send with PuTTY | Send > Instructions for PuTTY | Send > PuTTY instructions | `python ws_transfer.py send <config>` |
 | Export a Wakespeed app file (experimental) | Send > Export Wakespeed app file | Send > Wakespeed app file | `python ws_transfer.py to-app <config>` |
-| How to read a regulator | Help > How to read the config | Import > How to read a regulator | `python ws_transfer.py how-to-read` |
+| How to read a regulator | Help > How to read the config | Help > How to read a regulator | `python ws_transfer.py how-to-read` |
 
 None of these open a serial port or Bluetooth link. WS500 Util reads and writes files and
 prints text for you to follow; you (or PuTTY, or the Wakespeed app) talk to the regulator.

@@ -42,6 +42,7 @@ READ_ONLY_COMMANDS = ("$RAS:@", "$RCP:7@", "$RCP:8@")
 REBOOT_LINE = "$RBT:@"
 MAX_LINE = 70          # guide p.45: max string length incl. line termination
 WRITABLE_PROFILES = (7, 8)
+REPORT_KEY = "(STOP = values were not used.  Check = look at this before you send.  Note = for information.)"
 
 _STATUS_RE = re.compile(r"(?<![A-Za-z])([A-Z]{3});,(.*)$")
 
@@ -74,6 +75,7 @@ class ImportResult:
         if self.notes:
             out.append("Things to check")
             out.append("---------------")
+            out.append(REPORT_KEY)
             out += [n.render() for n in self.notes]
             out.append("")
         out.append("Where each value came from")

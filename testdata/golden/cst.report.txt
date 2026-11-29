@@ -1,5 +1,6 @@
 Things to check
 ---------------
+(STOP = values were not used.  Check = look at this before you send.  Note = for information.)
 [Note] CST; is shorter than the v2.6.1 layout (older firmware?). Not reported: CANAltDataInstance, EnableDVCC, DVCCActive, CAN_TxErr, CAN_RxErr.
 [Note] No CPE; line for profile 7 or 8, so the file has no $CPx lines. Send $RCP:7@ and $RCP:8@ during the capture to include them.
 [Note] $CCN ShuntAtBat: CST reports what the regulator currently believes; normally the configured value.

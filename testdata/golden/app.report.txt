@@ -1,5 +1,6 @@
 Things to check
 ---------------
+(STOP = values were not used.  Check = look at this before you send.  Note = for information.)
 [Note] $CCN CAN Alternator Data Instance: the app file has no matching setting; default 0 used.
 [Note] $CNG EGT_Setpoint: the app file has no matching setting; default 0 used.
 [Note] the app file includes DC-DC converter settings ($CDD); WS500 Util does not edit those yet, so they are not in the config file.

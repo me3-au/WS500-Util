@@ -49,6 +49,8 @@ WS500 Util never talks to the regulator itself. It works with files and with tex
 - **Import > Wakespeed app file** — open a `.json` configuration shared from the Wakespeed app.
 - **Send > Export Wakespeed app file** (experimental) — write a `.json` to share to the app, which sends it over Bluetooth (WS500 Pro) or USB on Android.
 
+Step-by-step for every route: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** (also under Help > User guide).
+
 The same features are in the browser version and on the command line (`python ws_transfer.py --help`). Background on the regulator, the config format, the app and every connection option: [docs/](docs/README.md).
 
 ### Known limits
