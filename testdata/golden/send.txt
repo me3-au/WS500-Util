@@ -5,8 +5,8 @@ This CHANGES the regulator's configuration. Read every step first.
 
 Before you start
   - Engine off. The regulator restarts at the end.
-  - Read and save the current config first (Help > How to read the
-    config) so you can go back.
+  - Read and save the current config first (see "How to read the
+    config") so you can go back.
   - Check the values in WS500 Util against your battery and alternator
     data. Wrong charge voltages can damage batteries.
   - Terminal setup is the same as for reading: 115200, local echo on,
