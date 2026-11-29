@@ -4,32 +4,6 @@ All notable changes to this project. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions use
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Added
-- **Web version** in `web/`: a static, dependency-free browser port of the
-  editor, reading the same `ws_schema.json`. Runs entirely in the browser
-  (nothing uploaded). Chrome / Edge save straight back to the opened file;
-  other browsers download the edited file. Works on phones and tablets.
-  Intended home: ws500.nfbr.net (GitHub Pages).
-- `web/ws_config.js` - port of `ws_config.py`, with Python-compatible
-  number parsing / formatting so round trips stay byte-identical (CRLF,
-  BOM, `-0.00`, half-even rounding).
-- `web/test/ws_config.test.mjs` - port of `test_roundtrip.py` plus parity
-  checks, run with `node --test`. Also asserts `web/version.js` matches
-  `_version.py`.
-- GitHub Actions workflow running both test suites, with a manual Pages
-  deploy job.
-
-### Web-only behavior differences (desktop unchanged)
-- `preserve_when_disabled` rows (Alt Derate (half)) keep edits made while
-  the row is "not in use". The desktop app ignores those edits.
-- Reg Password is validated on Apply (no spaces, commas or `@`), so a bad
-  password can't break the `$SCN` line.
-- Number fields show an error for out-of-range input instead of clamping.
-- Cross-command description prefixes (e.g. Alt / Batt Shunt) show on load.
-- A Revert button discards a page's pending edits.
-
 ## [1.0.2] - 2026-05-17
 
 ### Changed

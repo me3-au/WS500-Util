@@ -8,14 +8,13 @@ Editor for Wakespeed WS500 / WS500-Pro config files (`$XXX:` / `$CPx:n` lines, p
   - `_version.py` - `APP_NAME`, `VERSION`, `AUTHOR`, `COPYRIGHT`, `LICENSE`, `GUIDE_VERSION`, `GUIDE_TITLE`, `URL`. Read at runtime by the window title, About dialog, Summary compatibility line.
   - `version_info.txt` - PyInstaller Windows VERSIONINFO resource. Must mirror `VERSION` in `filevers`, `prodvers`, `FileVersion`, and `ProductVersion`. Embedded into the .exe so Windows Properties -> Details shows the right version.
   - `README.md` - the "**Version X.Y.Z**" line at the top.
-  - `web/version.js` - web mirror of `_version.py`. The Node tests fail if any value drifts.
 - **Bump procedure for a release**:
   1. Edit `_version.py` -> update `VERSION` (follow SemVer: major for breaking changes, minor for additions, patch for fixes).
   2. Edit `version_info.txt` -> update `filevers`, `prodvers`, `FileVersion`, `ProductVersion` to match.
   3. Edit `README.md` -> update the version banner.
   4. If `ws_schema.json` was updated against a newer Wakespeed guide, also update `GUIDE_VERSION` in `_version.py` and the schema's `_meta.guide` field.
   5. Add a `## [X.Y.Z] - YYYY-MM-DD` section at the top of `CHANGELOG.md` summarizing the changes.
-  6. Run `python test_roundtrip.py` and `node --test web/test/ws_config.test.mjs` - all tests must pass.
+  6. Run `python test_roundtrip.py` - all tests must pass.
   7. Rebuild the distributable (see "Build a standalone Windows .exe" below; the build command MUST pass `--version-file version_info.txt`).
   8. Verify embedded metadata: `powershell -Command "(Get-Item dist\WS500Util\WS500Util.exe).VersionInfo | Format-List FileVersion,ProductVersion"`.
   9. Commit with `Release vX.Y.Z` and tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
@@ -30,21 +29,10 @@ Editor for Wakespeed WS500 / WS500-Pro config files (`$XXX:` / `$CPx:n` lines, p
 - `version_info.txt` - PyInstaller Windows VERSIONINFO template. Embedded into the .exe at build time. Keep in lockstep with `_version.py`.
 - `test_roundtrip.py` - headless tests; do not import PySide6. Run before any build.
 - `samples/` - example configs (`ALT_APS160v14.txt`).
+- A separate browser version (not in this repo) reads `ws_schema.json`, `samples/` and `_version.py` from this repo's `main`. Keep the schema format backward compatible, and never add web code here.
 - `CHANGELOG.md`, `LICENSE` (GPL-3.0), `README.md` - release history, license text, user-facing docs.
 
 **Python 3.10+** required (uses `X | None` runtime annotations).
-
-## Web version (`web/`)
-
-Static browser port, no build step, no dependencies. Intended URL: **ws500.nfbr.net** (GitHub Pages; nfbr.net DNS is on Cloudflare).
-
-- `web/ws_config.js` - port of `ws_config.py` plus the Qt-free helpers from `ws500_util.py` (`normalizeFileString`, `isDefault`, `formatHuman`, `generateSummary`, `SIDEBAR_GROUPS`). The `py*` helpers reproduce Python's `splitlines`, `strip` whitespace set, `int()`/`float()` parsing, `round()` and `{:.Nf}`/`{:g}` formatting. Use them, not `trim()`/`toFixed()`/`parseFloat()`, anywhere a value reaches the file.
-- `web/app.js` - DOM UI. Classes mirror the desktop ones (`FieldRow`, `CommandPage`, `SummaryPage`, `PreviewPage`, `App`), so a change on one side maps directly onto the other.
-- `web/test/ws_config.test.mjs` - `node --test web/test/ws_config.test.mjs`. Ports every `test_roundtrip.py` test and adds BOM, number-format parity and version-lockstep checks.
-- `ws_schema.json` and `samples/` stay at the repo root and are the only copies. The app fetches `ws_schema.json` and falls back to `../ws_schema.json`, so local dev serves the repo root (`python -m http.server 8765`, then `/web/`). The Pages job in `.github/workflows/web.yml` copies both into the site.
-- Saving: Chrome/Edge write back through the File System Access API (Apply = Save, Save As when there is no handle yet). Other browsers: Apply commits to memory and **Download** writes the file. Files are decoded as strict UTF-8 with the BOM kept.
-- Anything read from a config file must reach the DOM through `textContent` / `escapeHtml`. Only schema text (`desc`, `prefix_from` maps) is rendered as HTML.
-- A schema change (new field, dependency or editor kind) must work in both UIs. Behavior differences that are deliberate are listed in CHANGELOG `[Unreleased]`.
 
 ## Invariants - don't break these
 
