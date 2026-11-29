@@ -10,6 +10,14 @@ Licensed under **GPL-3.0-or-later** — see [LICENSE](LICENSE). Release history:
 
 ---
 
+## Use it in your browser
+
+No install: open **[ws500.nfbr.net](https://ws500.nfbr.net)**. It edits the same config files with the same schema, on Windows, Mac, Linux, tablets and phones. Your file is read and written by your browser and is never uploaded.
+
+In Chrome and Edge, "Apply to file" saves straight back to the file you opened. Firefox and Safari can't write files in place, so Apply keeps the change and **Download** saves the file.
+
+---
+
 ## Download
 
 Prebuilt Windows binaries are on the **[Releases page](https://github.com/me3-au/WS500-Util/releases)**. Download the latest `WS500Util-vX.Y.Z-windows.zip`, unzip anywhere, and run `WS500Util.exe`. No install, no Python required.
