@@ -1,0 +1,49 @@
+HOW TO READ THE CONFIG FROM A WS500 (PuTTY or a terminal app)
+
+These steps only read. Nothing on the regulator changes.
+
+What you need
+  - A USB cable to the regulator's USB port. The cable alone powers the
+    regulator's logic, so this works on the bench with the engine off.
+  - PC or Mac: PuTTY (www.putty.org) or any serial terminal program.
+  - Android: a serial terminal app such as "Serial USB Terminal" and a
+    USB OTG adapter.
+  - iPhone / iPad: not possible over USB (iOS blocks it). A WS500 Pro can
+    be read with the Wakespeed app over Bluetooth instead (Configure >
+    three-dots menu > Copy Device), then shared to WS500 Util as a file.
+
+1. Find the port
+   Windows: Device Manager > Ports (COM & LPT). Note the COM number that
+   appears when you plug the WS500 in (for example COM5).
+   macOS: /dev/tty.usbmodem...  Android: the app lists the device.
+
+2. Set up PuTTY
+   Session > Logging: tick "Printable output" and give a log file name,
+     for example  ws500-readout-&Y&M&D-&T.log
+   Connection > Serial: Serial line = your COM port, Speed = 115200.
+   Terminal: Local echo = Force on, Local line editing = Force on.
+   Session: Connection type = Serial, then Open.
+   (Android app: baud 115200, newline CR+LF, local echo on, and turn on
+   its logging / save-to-file option.)
+
+3. Type these one at a time, pressing Enter after each, and wait for the
+   reply before typing the next. The @ ends the line, so they work even if
+   the terminal's line ending is wrong:
+
+$RAS:@
+$RCP:7@
+$RCP:8@
+
+   $RAS:@ prints all status lines and ends with AOK;
+   $RCP:7@ and $RCP:8@ print the two custom charge profiles.
+
+4. Close PuTTY (or stop logging). The log now holds lines starting
+   SCV; CST; ENG; NPC; SST; and CPE;  mixed in with AST; lines that
+   stream every few seconds. That is fine - they are ignored.
+
+5. In WS500 Util choose Import > Regulator readout (PuTTY log) and pick
+   the log file. Read the import report, then save as a config file.
+
+Keep the raw log private: the NPC; line holds the device password in
+clear text (unless it was set hidden with a leading dot). WS500 Util never
+copies the password into the config file.

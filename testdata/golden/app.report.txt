@@ -1,0 +1,97 @@
+Things to check
+---------------
+[Note] $CCN CAN Alternator Data Instance: the app file has no matching setting; default 0 used.
+[Note] $CNG EGT_Setpoint: the app file has no matching setting; default 0 used.
+[Note] the app file includes DC-DC converter settings ($CDD); WS500 Util does not edit those yet, so they are not in the config file.
+
+Where each value came from
+--------------------------
+$CCN Battery Instance Override     1            configuration.CAN.BI_OVERRIDE
+$CCN Device Instance               1            configuration.CAN.DEVICE_INSTANCE
+$CCN Device Priority               70           configuration.CAN.DEVICE_PRIORITY
+$CCN AllowRBM                      1            configuration.CAN.CONSIDER_MASTER / ENABLE_VIRTUAL_BMS
+$CCN ShuntAtBat                    0            configuration.CAN.SHUNT_AT_BAT
+$CCN Enable-OSE                    0            configuration.CAN.ENABLE_OSE
+$CCN Enable-NMEA2000               1            configuration.CAN.ENABLE_NMEA2000
+$CCN Enable_ALT_CAN                18           configuration.CAN.ENABLE_ALT_CAN
+$CCN Engine ID                     0            configuration.CAN.ENGINE_INSTANCE
+$CCN BitRate                       0            configuration.CAN.CAN_BIT_RATE
+$CCN DC_Disconnected_VBat          0.00         configuration.CAN.DC_DISCONNECT_VBAT
+$CCN Aggregate_BMS                 0            configuration.CAN.AGGREGATE
+$CCN Enable-DVCC                   0            configuration.CAN.ENABLE_DVCC
+$CCN CAN Alternator Data Instance  0            default (the app file has no such setting)
+$SCA BTS2ATS                       0            configuration.alternator.BTS_AS_2ND_ATS
+$SCA Alt Target Temp               110          configuration.alternator.ALT_TEMP_SETPOINT
+$SCA Alt Derate (norm)             0.23         configuration.alternator.ALT_AMP_DERATE_NORMAL
+$SCA Alt Derate (small)            0.23         configuration.alternator.ALT_AMP_DERATE_SMALL_MODE
+$SCA Alt Derate (half)             0.09         configuration.alternator.ALT_AMP_DERATE_HALF_POWER
+$SCA PBF                           0            configuration.alternator.ALT_PULLBACK_FACTOR
+$SCA Alt Amp Cap                   0            configuration.alternator.ALT_AMPS_LIMIT
+$SCA System Watts Cap              0            configuration.alternator.ALT_WATTS_LIMIT
+$SCA Amp Shunt Ratio               10000        configuration.alternator.AMP_SHUNT_RATIO
+$SCA Shunt Reversed                1            configuration.alternator.REVERSED_SHUNT
+$SCA Idle RPMs                     0            configuration.alternator.ALT_IDLE_RPM
+$SCA Warmup Delay                  15           configuration.alternator.ENGINE_WARMUP_DURATION
+$SCA Required Sensors              1            configuration.alternator.{REQUIRED_SENSOR_ATS, REQUIRED_SENSOR_BTS, REQUIRED_SENSOR_CURRENT, REQUIRED_SENSOR_RBM, REQUIRED_SENSOR_FAULT_OVERRIDE}
+$SCA Ignore Sensors                0            configuration.alternator.SET_IGNORE_SENSOR = off
+$SCA BMS Amp Cap                   0            configuration.alternator.BMS_AMPS_LIMIT
+$SCT Alt Poles                     16           configuration.alternator.ALTERNATOR_POLES
+$SCT Eng/Alt Drive Ratio           3.100        configuration.alternator.ENGINE_ALT_DRIVE_RATIO
+$SCT Tach Min Field                0            configuration.alternator.FIELD_TACH_PWM
+$SCT ForceTM                       1            configuration.alternator.FORCED_TM
+$SCT Trigger Half-Power RPM        0            configuration.alternator.HALF_POWER_RPM
+$SCN Enable Wireless               1            configuration.system.ENABLE_WIRELESS
+$SCN Reg Name                      ALT_APS160v14 configuration.system.DEVICE_NAME
+$SCN Reg Password                  (empty)      never imported - leaves the device password unchanged
+$SCO CP_Index                      8            configuration.system.CP_INDEX_OVERRIDE
+$SCO BC_Index                      -0.00        configuration.system.BC_MULT_OVERRIDE
+$SCO SV_Override                   4.00         configuration.system.SV_OVERRIDE
+$SCO Lockout                       0            configuration.system.CONFIG_LOCKOUT
+$SCO Feature-IN                    0            configuration.system.FEATURE_IN_MODIFIER
+$SCO Feature-OUT                   0            configuration.system.FEATURE_OUT_MODIFIER
+$SCO Promiscuous Mode              0            configuration.alternator.PROMISCUOUS_MOD
+$CNG J1939MaxLoad                  0.00         components.ENGINE.j1939MAXLOAD
+$CNG RFM_RPM                       3300         components.ENGINE.RFM_RPM
+$CNG RFM1                          0.20         components.ENGINE.RFM1
+$CNG RFM2                          0.20         components.ENGINE.RFM2
+$CNG RFM3                          0.20         components.ENGINE.RFM3
+$CNG RFM4                          0.45         components.ENGINE.RFM4
+$CNG RFM5                          0.42         components.ENGINE.RFM5
+$CNG RFM6                          0.47         components.ENGINE.RFM6
+$CNG RFM7                          0.38         components.ENGINE.RFM7
+$CNG RFM8                          0.04         components.ENGINE.RFM8
+$CNG EGT_Setpoint                  0            default (the app file has no such setting)
+$DEP Version(s)                    AREG2.2.2    dependencies.firmware
+$CPA:8 VBat Set Point              14.00        ACPT_BAT_V_SETPOINT
+$CPA:8 Exit Duration               30           EXIT_ACPT_DURATION
+$CPA:8 Exit Amps                   0            EXIT_ACPT_AMPS
+$CPA:8 Reserved                    0            default (the app file has no such setting)
+$CPO:8 Limit Amps                  0            LIMIT_OC_AMPS
+$CPO:8 Exit Duration               0            EXIT_OC_DURATION
+$CPO:8 Exit VBat                   0.00         EXIT_OC_VOLTS
+$CPO:8 Exit Amps                   0            EXIT_OC_AMPS
+$CPF:8 VBat Set Point              13.30        FLOAT_BAT_V_SETPOINT
+$CPF:8 Limit Amps                  0            LIMIT_FLOAT_AMPS
+$CPF:8 Exit Duration               0            EXIT_FLOAT_DURATION
+$CPF:8 Revert Amps                 0            FLOAT_TO_BULK_AMPS
+$CPF:8 Revert Amp-hours            0            FLOAT_TO_BULK_AHS
+$CPF:8 Revert Volts                13.00        FLOAT_TO_BULK_VOLTS
+$CPF:8 Revert SOC                  0            FLOAT_TO_BULK_SOC_PERCENT
+$CPP:8 Exit Duration               0            EXIT_PF_DURATION
+$CPP:8 Revert VBat                 0.00         PF_TO_BULK_VOLTS
+$CPP:8 Revert Amp-hours            0            PF_TO_BULK_AHS
+$CPP:8 VBat Set Point              0.00         PF_BAT_V_SETPOINT
+$CPE:8 VBat Set Point              0.00         EQUAL_BAT_V_SETPOINT
+$CPE:8 Max Amps                    0            LIMIT_EQUAL_AMPS
+$CPE:8 Exit Duration               0            EXIT_EQUAL_DURATION
+$CPE:8 Exit Amps                   0            EXIT_EQUAL_AMPS
+$CPB:8 VBat Comp per 1C            0.000        BAT_TEMP_1C_COMP
+$CPB:8 Min Comp Temp               0            MIN_TEMP_COMP_LIMIT
+$CPB:8 Min Charge Temp             0            BAT_MIN_CHARGE_TEMP
+$CPB:8 Max Charge Temp             45           BAT_MAX_CHARGE_TEMP
+$CPB:8 Rdc Volts                   0.00         BAT_LOW_RC_VOLTS
+$CPB:8 Rdc Low Temp                -99          BAT_LOW_RC_TEMP
+$CPB:8 Rdc High Temp               -99          BAT_HIGH_RC_TEMP
+$CPB:8 Rdc Amps                    0            BAT_RC_AMPS
+$CPB:8 Max Bat Amps                0            MAX_BAT_AMPS
+$CPB:8 Max Bat Volts               0.00         MAX_BAT_VOLTS

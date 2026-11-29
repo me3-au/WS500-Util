@@ -208,8 +208,9 @@ def _check_layout(tag: str, tokens: list[str], layout: list[str]) -> tuple[bool,
 
 
 def readout_to_config(text: str, schema: dict[str, Any], tmap: dict[str, Any],
-                      source_name: str = "", today: date | None = None) -> ImportResult:
+                      source_name: str = "", today: date | None = None, app: str = "") -> ImportResult:
     today = today or date.today()
+    app = app or _app_version()
     by_code = wc.schema_by_code(schema)
     layouts = tmap["layouts"]
     ro = parse_readout(text, tmap)
@@ -319,7 +320,7 @@ def readout_to_config(text: str, schema: dict[str, Any], tmap: dict[str, Any],
     header = [
         "# Configuration read back from a WS500 regulator",
         "#",
-        f"#     Imported {today.isoformat()} by {_app_version()}" + (f" from {source_name}" if source_name else ""),
+        f"#     Imported {today.isoformat()} by {app}" + (f" from {source_name}" if source_name else ""),
     ]
     if fw:
         header.append(f"#     Firmware: {fw}")
@@ -441,7 +442,7 @@ def send_plan(cf: wc.ConfigFile, schema: dict[str, Any]) -> tuple[list[str], lis
     return first + body + last, notes
 
 
-def _fill(template: list[str], values: dict[str, str]) -> str:
+def fill_template(template: list[str], values: dict[str, str]) -> str:
     text = "\n".join(template)
     for k, v in values.items():
         text = text.replace("{" + k + "}", v)
@@ -449,18 +450,19 @@ def _fill(template: list[str], values: dict[str, str]) -> str:
 
 
 def read_instructions(tmap: dict[str, Any]) -> str:
-    return _fill(tmap["instructions"]["read"], {"READ_LINES": "\n".join(READ_ONLY_COMMANDS)})
+    return fill_template(tmap["instructions"]["read"], {"READ_LINES": "\n".join(READ_ONLY_COMMANDS)})
 
 
 def send_instructions(cf: wc.ConfigFile, schema: dict[str, Any], tmap: dict[str, Any],
-                      name: str = "", today: date | None = None) -> str:
+                      name: str = "", today: date | None = None, app: str = "") -> str:
     today = today or date.today()
+    app = app or _app_version()
     lines, notes = send_plan(cf, schema)
     warn_text = "\n".join("  " + n.render() for n in notes) if notes else "  (none)"
-    return _fill(tmap["instructions"]["send"], {
+    return fill_template(tmap["instructions"]["send"], {
         "NAME": name or (cf.path.name if cf.path else "this config"),
         "DATE": today.isoformat(),
-        "APP": _app_version(),
+        "APP": app,
         "WARNINGS": warn_text,
         "LINES": "\n".join(lines),
         "COUNT": str(len(lines)),
@@ -511,8 +513,9 @@ def _truthy(v: Any) -> bool:
 
 
 def app_json_to_config(data: dict | str, schema: dict[str, Any], tmap: dict[str, Any],
-                       source_name: str = "", today: date | None = None) -> ImportResult:
+                       source_name: str = "", today: date | None = None, app: str = "") -> ImportResult:
     today = today or date.today()
+    app = app or _app_version()
     if isinstance(data, str):
         data = json.loads(data)
     if not isinstance(data, dict):
@@ -591,7 +594,7 @@ def app_json_to_config(data: dict | str, schema: dict[str, Any], tmap: dict[str,
     header = [
         "# Configuration converted from a Wakespeed app file",
         "#",
-        f"#     Imported {today.isoformat()} by {_app_version()}" + (f" from {source_name}" if source_name else ""),
+        f"#     Imported {today.isoformat()} by {app}" + (f" from {source_name}" if source_name else ""),
     ]
     if ident:
         bits = [str(ident.get(k)) for k in ("name", "id", "date") if ident.get(k)]

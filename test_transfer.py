@@ -294,6 +294,49 @@ def test_cli_smoke():
         out.unlink(missing_ok=True)
 
 
+# -- golden files (shared with the browser version's tests) ----------------------
+
+GOLDEN = HERE / "testdata" / "golden"
+GOLDEN_APP = "WS500 Util (test)"
+
+
+def golden_outputs() -> dict[str, str]:
+    """Every output the browser port must reproduce exactly (line endings
+    aside). Regenerate with:  WS500_UPDATE_GOLDEN=1 python test_transfer.py"""
+    out: dict[str, str] = {}
+    r = wt.readout_to_config(READOUT.read_text(encoding="utf-8"), SCHEMA, TMAP, READOUT.name, TODAY, GOLDEN_APP)
+    out["readout.cfg.txt"], out["readout.report.txt"] = r.text, r.report()
+    cst = HERE / "testdata" / "readout_guide_cst.log"
+    r = wt.readout_to_config(cst.read_text(encoding="utf-8"), SCHEMA, TMAP, cst.name, TODAY, GOLDEN_APP)
+    out["cst.cfg.txt"], out["cst.report.txt"] = r.text, r.report()
+    r = wt.app_json_to_config(APP_JSON.read_text(encoding="utf-8"), SCHEMA, TMAP, APP_JSON.name, TODAY, GOLDEN_APP)
+    out["app.cfg.txt"], out["app.report.txt"] = r.text, r.report()
+    cf = wc.parse_file(SAMPLE)
+    out["send.txt"] = wt.send_instructions(cf, SCHEMA, TMAP, "ALT_APS160v14", TODAY, GOLDEN_APP)
+    out["paste.txt"] = wt.paste_block(cf, SCHEMA)
+    out["read.txt"] = wt.read_instructions(TMAP)
+    data, notes = wt.config_to_app_json(cf, SCHEMA, TMAP, None, TODAY)
+    out["export.json"] = wt.dump_app_json(data)
+    out["export.notes.txt"] = "\n".join(n.render() for n in notes)
+    return out
+
+
+def _norm(s: str) -> str:
+    return s.replace("\r\n", "\n")
+
+
+def test_golden_files():
+    import os
+    outs = golden_outputs()
+    if os.environ.get("WS500_UPDATE_GOLDEN"):
+        GOLDEN.mkdir(exist_ok=True)
+        for name, text in outs.items():
+            (GOLDEN / name).write_text(_norm(text), encoding="utf-8", newline="\n")
+    for name, text in outs.items():
+        want = (GOLDEN / name).read_text(encoding="utf-8")
+        assert _norm(text) == _norm(want), f"{name} differs from testdata/golden (WS500_UPDATE_GOLDEN=1 to refresh)"
+
+
 def main() -> int:
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
     failed = 0

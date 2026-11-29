@@ -16,6 +16,7 @@ Run:
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -27,10 +28,11 @@ from PySide6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QFileDialog, QMessageBox, QPlainTextEdit, QScrollArea, QFrame, QGridLayout,
     QSizePolicy, QStatusBar, QSpinBox, QDoubleSpinBox, QCheckBox, QRadioButton,
-    QButtonGroup, QLayout, QComboBox,
+    QButtonGroup, QLayout, QComboBox, QDialog, QDialogButtonBox,
 )
 
 import ws_config as wc
+import ws_transfer as wt
 import _version as ver
 
 
@@ -1644,6 +1646,59 @@ class PreviewPage(QWidget):
             self.text.setPlainText(f"<render error: {e}>")
 
 
+class TextDialog(QDialog):
+    """Read-only monospace text with Copy / Save buttons. Used for the
+    import report, the PuTTY instructions and the how-to texts."""
+
+    def __init__(self, title: str, intro: str, text: str, parent=None,
+                 copy_label: str = "Copy all", copy_text: str | None = None,
+                 save_name: str = "", accept_label: str = ""):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.resize(820, 640)
+        self._text = text
+        v = QVBoxLayout(self)
+        if intro:
+            lbl = QLabel(intro)
+            lbl.setWordWrap(True)
+            lbl.setTextFormat(Qt.PlainText)
+            v.addWidget(lbl)
+        self.view = QPlainTextEdit(text)
+        self.view.setReadOnly(True)
+        self.view.setFont(QFont("Courier New"))
+        self.view.setLineWrapMode(QPlainTextEdit.NoWrap)
+        v.addWidget(self.view, 1)
+        box = QDialogButtonBox()
+        if copy_text is not None:
+            b = box.addButton("Copy lines to paste", QDialogButtonBox.ActionRole)
+            b.clicked.connect(lambda: self._copy(copy_text))
+        b = box.addButton(copy_label, QDialogButtonBox.ActionRole)
+        b.clicked.connect(lambda: self._copy(text))
+        if save_name:
+            b = box.addButton("Save as text file...", QDialogButtonBox.ActionRole)
+            b.clicked.connect(lambda: self._save(save_name))
+        if accept_label:
+            ok = box.addButton(accept_label, QDialogButtonBox.AcceptRole)
+            ok.setDefault(True)
+            box.addButton(QDialogButtonBox.Cancel)
+        else:
+            box.addButton(QDialogButtonBox.Close)
+        box.accepted.connect(self.accept)
+        box.rejected.connect(self.reject)
+        v.addWidget(box)
+
+    def _copy(self, text: str) -> None:
+        QApplication.clipboard().setText(text)
+
+    def _save(self, name: str) -> None:
+        parent = self.parent()
+        start = Path(parent._dialog_start_dir()) if hasattr(parent, "_dialog_start_dir") else Path.cwd()
+        path, _ = QFileDialog.getSaveFileName(self, "Save as", str(start / name),
+                                              "Text (*.txt);;All files (*)")
+        if path:
+            Path(path).write_text(self._text, encoding="utf-8")
+
+
 # ---------------------------------------------------------------------------
 # Main window
 # ---------------------------------------------------------------------------
@@ -1661,16 +1716,41 @@ class MainWindow(QMainWindow):
         self.summary_page: SummaryPage | None = None
         self.preview_page: PreviewPage | None = None
         self.row_to_stack: list[int | None] = []
+        self.transfer_map = wt.load_map()
+        # The Wakespeed app file the current config was imported from, if any.
+        # Used as the starting point when exporting back to the app, so
+        # settings WS500 Util does not edit survive the round trip.
+        self.app_template: dict | None = None
 
-        # menus
-        # File menu: just Quit. "Apply to file" on each command page does the
-        # save - there is no separate save action.
+        # menus. "Apply to file" on each command page does the save - there
+        # is no separate save action. Nothing in Import / Send opens a port:
+        # they read and write files and show text to follow in PuTTY.
         m_file = self.menuBar().addMenu("&File")
-        a_quit = QAction("&Quit", self); a_quit.setShortcut(QKeySequence.Quit); a_quit.triggered.connect(self.close)
-        m_file.addAction(a_quit)
+        self._add_action(m_file, "&Open config file...", self.open_dialog, QKeySequence.Open)
+        # Save As is needed for imported configs, which open unsaved and
+        # may not need any edits before saving.
+        self.save_as_action = self._add_action(m_file, "Save &as...", self.save_file_as, QKeySequence.SaveAs)
+        self.save_as_action.setEnabled(False)
+        m_file.addSeparator()
+        self._add_action(m_file, "&Quit", self.close, QKeySequence.Quit)
+
+        m_imp = self.menuBar().addMenu("&Import")
+        self._add_action(m_imp, "Regulator readout (PuTTY log)...", self.import_readout)
+        self._add_action(m_imp, "Wakespeed app file (.json)...", self.import_app_json)
+
+        m_send = self.menuBar().addMenu("&Send")
+        self.send_actions = [
+            self._add_action(m_send, "Instructions for PuTTY / terminal...", self.show_send_instructions),
+            self._add_action(m_send, "Export Wakespeed app file (.json) - experimental...", self.export_app_json),
+        ]
+        for a in self.send_actions:
+            a.setEnabled(False)
+
         m_help = self.menuBar().addMenu("&Help")
-        a_about = QAction("&About", self); a_about.triggered.connect(self._show_about)
-        m_help.addAction(a_about)
+        self._add_action(m_help, "How to read the config (PuTTY)...", self.show_read_instructions)
+        self._add_action(m_help, "Getting a config out of the Wakespeed app...", self.show_app_import_help)
+        m_help.addSeparator()
+        self._add_action(m_help, "&About", self._show_about)
 
         # body
         split = QSplitter()
@@ -1686,7 +1766,21 @@ class MainWindow(QMainWindow):
         self.status = QStatusBar(); self.setStatusBar(self.status)
         self.status.showMessage("Open a WS config file to begin.")
 
+    def _add_action(self, menu, text, slot, shortcut=None) -> QAction:
+        a = QAction(text, self)
+        if shortcut is not None:
+            a.setShortcut(shortcut)
+        a.triggered.connect(slot)
+        menu.addAction(a)
+        return a
+
     # -- file ops ----------------------------------------------------------
+
+    def open_dialog(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Open Config File", self._dialog_start_dir(),
+                                              "WS config (*.txt *.cfg);;All files (*)")
+        if path:
+            self.load(str(Path(path)))
 
     def load(self, path: str):
         try:
@@ -1695,6 +1789,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Parse error", str(e))
             return
         self.cf = cf
+        self.app_template = None
         self.rebuild_pages()
         self._update_title()
         self.status.showMessage(
@@ -1736,6 +1831,131 @@ class MainWindow(QMainWindow):
             self.summary_page.set_path(self.cf.path)
         self._update_title()
         self.status.showMessage(f"Saved {path}")
+
+    # -- import / send (files and text only - nothing here opens a port) ---
+
+    def _open_imported(self, res: "wt.ImportResult", title: str, source: Path) -> bool:
+        """Show the import report; on OK open the result as a new, unsaved config."""
+        built = wc.parse_text(res.text)
+        errors = sum(1 for n in res.notes if n.level == "error")
+        checks = sum(1 for n in res.notes if n.level == "warn")
+        intro = (f"{source.name}: {len(built.commands)} command lines built. "
+                 f"{errors} problem(s) that stopped values being used, {checks} thing(s) to check. "
+                 f"The new config opens unsaved; Apply on any page (or Summary) asks where to save it.")
+        dlg = TextDialog(title, intro, res.report(), self, copy_label="Copy report",
+                         save_name=f"{source.stem}-import-report.txt", accept_label="Open in editor")
+        if dlg.exec() != QDialog.Accepted:
+            return False
+        if not built.commands:
+            QMessageBox.warning(self, title, "Nothing to open: no command lines could be built.")
+            return False
+        self.cf = built
+        self.rebuild_pages()
+        self._update_title()
+        self.status.showMessage(f"Imported from {source.name} - not saved yet.")
+        return True
+
+    def import_readout(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Import regulator readout (PuTTY log)", self._dialog_start_dir(),
+                                              "Logs and text (*.log *.txt);;All files (*)")
+        if not path:
+            return
+        src = Path(path)
+        try:
+            text = src.read_text(encoding="utf-8", errors="replace")
+            res = wt.readout_to_config(text, self.schema_full, self.transfer_map, src.name)
+        except Exception as e:
+            QMessageBox.critical(self, "Import error", str(e))
+            return
+        if self._open_imported(res, "Import regulator readout", src):
+            self.app_template = None
+
+    def import_app_json(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Import Wakespeed app file", self._dialog_start_dir(),
+                                              "Wakespeed app file (*.json);;All files (*)")
+        if not path:
+            return
+        src = Path(path)
+        try:
+            data = json.loads(src.read_text(encoding="utf-8-sig"))
+            res = wt.app_json_to_config(data, self.schema_full, self.transfer_map, src.name)
+        except Exception as e:
+            QMessageBox.critical(self, "Import error", f"Could not read {src.name} as a Wakespeed app file.\n\n{e}")
+            return
+        if self._open_imported(res, "Import Wakespeed app file", src):
+            self.app_template = data
+
+    def _pending_edits_warning(self) -> str:
+        if any(p.apply_btn.isEnabled() for p in self.pages):
+            return ("Some pages have edits that are not applied yet. This uses the applied values only - "
+                    "click Apply on those pages first if you want them included.\n\n")
+        return ""
+
+    def show_send_instructions(self):
+        if not self.cf:
+            return
+        name = self._current_name() or (self.cf.path.stem if self.cf.path else "config")
+        text = wt.send_instructions(self.cf, self.schema_full, self.transfer_map, name)
+        lines = wt.paste_block(self.cf, self.schema_full)
+        intro = (self._pending_edits_warning() +
+                 "Follow these steps in PuTTY or a terminal app. WS500 Util does not talk to the "
+                 "regulator itself. 'Copy lines to paste' copies just the command lines, with $RBT:@ last.")
+        TextDialog("Send to a WS500 - instructions", intro, text, self, copy_text=lines,
+                   save_name=f"{name}-send-instructions.txt").exec()
+
+    def export_app_json(self):
+        if not self.cf:
+            return
+        template = self.app_template
+        if template is None:
+            ans = QMessageBox.question(
+                self, "Export Wakespeed app file",
+                "Start from an existing Wakespeed app file?\n\n"
+                "Yes: pick an app file. Its battery / alternator / BMS choices, DC-DC settings and notes are "
+                "kept, and WS500 Util's values are written over the settings it manages.\n"
+                "No: build a new file from this config alone.",
+                QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel, QMessageBox.No)
+            if ans == QMessageBox.Cancel:
+                return
+            if ans == QMessageBox.Yes:
+                path, _ = QFileDialog.getOpenFileName(self, "Pick the app file to start from",
+                                                      self._dialog_start_dir(),
+                                                      "Wakespeed app file (*.json);;All files (*)")
+                if not path:
+                    return
+                try:
+                    template = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+                except Exception as e:
+                    QMessageBox.critical(self, "Export", f"Could not read that file: {e}")
+                    return
+        data, notes = wt.config_to_app_json(self.cf, self.schema_full, self.transfer_map, template)
+        steps = wt.fill_template(self.transfer_map["instructions"]["app_export"], {})
+        report = "\n".join(n.render() for n in notes) + "\n\n" + steps
+        dlg = TextDialog("Export Wakespeed app file", self._pending_edits_warning() +
+                         "Read the notes, then save the .json file.", report, self,
+                         copy_label="Copy notes", accept_label="Save .json file...")
+        if dlg.exec() != QDialog.Accepted:
+            return
+        name = self._current_name() or "config"
+        path, _ = QFileDialog.getSaveFileName(self, "Save Wakespeed app file",
+                                              str(Path(self._dialog_start_dir()) / f"{name}.json"),
+                                              "Wakespeed app file (*.json);;All files (*)")
+        if not path:
+            return
+        try:
+            Path(path).write_text(wt.dump_app_json(data), encoding="utf-8")
+        except Exception as e:
+            QMessageBox.critical(self, "Save error", str(e))
+            return
+        self.status.showMessage(f"Exported {path}")
+
+    def show_read_instructions(self):
+        TextDialog("How to read the config from a WS500", "", wt.read_instructions(self.transfer_map),
+                   self, save_name="ws500-how-to-read.txt").exec()
+
+    def show_app_import_help(self):
+        TextDialog("Getting a config out of the Wakespeed app", "",
+                   wt.fill_template(self.transfer_map["instructions"]["app_import"], {}), self).exec()
 
     # -- name / title sync -------------------------------------------------
 
@@ -1901,6 +2121,8 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.preview_page)
 
         self.sidebar.setCurrentRow(0)
+        for a in self.send_actions + [self.save_as_action]:
+            a.setEnabled(True)
 
     # -- cross-command dependency support ---------------------------------
 

@@ -1,0 +1,30 @@
+Things to check
+---------------
+[Note] CST; is shorter than the v2.6.1 layout (older firmware?). Not reported: CANAltDataInstance, EnableDVCC, DVCCActive, CAN_TxErr, CAN_RxErr.
+[Note] No CPE; line for profile 7 or 8, so the file has no $CPx lines. Send $RCP:7@ and $RCP:8@ during the capture to include them.
+[Note] $CCN ShuntAtBat: CST reports what the regulator currently believes; normally the configured value.
+[Check] $CCN DC_Disconnected_VBat: not in the readout; default 0.00 used.
+[Check] $CCN Enable-DVCC: not in the readout; default 1 used.
+[Check] $CCN CAN Alternator Data Instance: not in the readout; default 0 used.
+[Check] $SCA: left out: the log has no usable SCV; line, so none of its values were read.
+[Check] $SCT: left out: the log has no usable SCV;/SST; line, so none of its values were read.
+[Check] $SCN: left out: the log has no usable NPC; line, so none of its values were read.
+[Check] $SCO: left out: the log has no usable SCV; line, so none of its values were read.
+[Check] $CNG: left out: the log has no usable ENG; line, so none of its values were read.
+
+Where each value came from
+--------------------------
+$CCN Battery Instance Override     0            CST; IDOverride
+$CCN Device Instance               2            CST; Instance
+$CCN Device Priority               70           CST; Priority
+$CCN AllowRBM                      1            CST; AllowRBM
+$CCN ShuntAtBat                    1            CST; ShuntAtBat
+$CCN Enable-OSE                    1            CST; EnableOSE
+$CCN Enable-NMEA2000               1            CST; EnableNMEA2000
+$CCN Enable_ALT_CAN                0            CST; Enable_ALT_CAN
+$CCN Engine ID                     0            CST; EngineID
+$CCN BitRate                       0            CST; BitRate
+$CCN DC_Disconnected_VBat          0.00         default (not in readout: SCV; DC_Disconnected_VBat)
+$CCN Aggregate_BMS                 0            CST; AggregateBMS
+$CCN Enable-DVCC                   1            default (not in readout: CST; EnableDVCC)
+$CCN CAN Alternator Data Instance  0            default (not in readout: CST; CANAltDataInstance)

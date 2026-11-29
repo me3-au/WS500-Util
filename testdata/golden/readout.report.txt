@@ -1,0 +1,128 @@
+Things to check
+---------------
+[Note] $CCN ShuntAtBat: CST reports what the regulator currently believes; normally the configured value.
+[Note] $SCN Enable Wireless: A Standard WS500 sends nothing here (no Bluetooth); the default 1 is used and the regulator ignores it.
+
+Where each value came from
+--------------------------
+$CCN Battery Instance Override     1            CST; IDOverride
+$CCN Device Instance               1            CST; Instance
+$CCN Device Priority               70           CST; Priority
+$CCN AllowRBM                      1            CST; AllowRBM
+$CCN ShuntAtBat                    0            CST; ShuntAtBat
+$CCN Enable-OSE                    0            CST; EnableOSE
+$CCN Enable-NMEA2000               1            CST; EnableNMEA2000
+$CCN Enable_ALT_CAN                18           CST; Enable_ALT_CAN
+$CCN Engine ID                     0            CST; EngineID
+$CCN BitRate                       0            CST; BitRate
+$CCN DC_Disconnected_VBat          0.00         SCV; DC_Disconnected_VBat
+$CCN Aggregate_BMS                 0            CST; AggregateBMS
+$CCN Enable-DVCC                   0            CST; EnableDVCC
+$CCN CAN Alternator Data Instance  0            CST; CANAltDataInstance
+$SCA BTS2ATS                       0            SCV; BTS2ATS
+$SCA Alt Target Temp               110          SCV; AltTempSet
+$SCA Alt Derate (norm)             0.23         SCV; drtNORM
+$SCA Alt Derate (small)            0.23         SCV; drtSMALL
+$SCA Alt Derate (half)             0.09         SCV; drtHALF
+$SCA PBF                           0            SCV; PBF
+$SCA Alt Amp Cap                   0            SCV; AmpLimit
+$SCA System Watts Cap              0            SCV; WattLimit
+$SCA Amp Shunt Ratio               10000        SCV; ShuntRatio
+$SCA Shunt Reversed                1            SCV; RevAmp
+$SCA Idle RPMs                     0            SCV; IdleRPM
+$SCA Warmup Delay                  15           SCV; WarmupDelay
+$SCA Required Sensors              1            SCV; RequiredSensor
+$SCA Ignore Sensors                0            SCV; IgnoreSensor
+$SCA BMS Amp Cap                   0            SCV; BMSAmpCap
+$SCT Alt Poles                     16           SCV; AltPoles
+$SCT Eng/Alt Drive Ratio           3.100        SCV; DriveRatio
+$SCT Tach Min Field                0            SCV; TachMinField
+$SCT ForceTM                       1            SST; ForcedTM
+$SCT Trigger Half-Power RPM        0            SCV; TriggerHalfPowerRPM
+$SCN Enable Wireless               1            default (not in readout: NPC; EnableBLE)
+$SCN Reg Name                      ALT_APS160v14 NPC; Name
+$SCN Reg Password                  (empty)      never imported - leaves the device password unchanged
+$SCO CP_Index                      8            SCV; CpOvr
+$SCO BC_Index                      -0.00        SCV; BcOvr
+$SCO SV_Override                   4.00         SCV; SvOvr
+$SCO Lockout                       0            SCV; Lockout
+$SCO Feature-IN                    0            SCV; FeatureIN_mod
+$SCO Feature-OUT                   0            SCV; FeatureOUT_mod
+$SCO Promiscuous Mode              0            SCV; PromiscuousMode
+$CNG J1939MaxLoad                  0.00         ENG; J1939MaxLoad
+$CNG RFM_RPM                       3300         ENG; RFM_RPM
+$CNG RFM1                          0.20         ENG; RFM1
+$CNG RFM2                          0.20         ENG; RFM2
+$CNG RFM3                          0.20         ENG; RFM3
+$CNG RFM4                          0.45         ENG; RFM4
+$CNG RFM5                          0.42         ENG; RFM5
+$CNG RFM6                          0.47         ENG; RFM6
+$CNG RFM7                          0.38         ENG; RFM7
+$CNG RFM8                          0.04         ENG; RFM8
+$CNG EGT_Setpoint                  0            ENG; EGT_Setpoint
+$CPA:7 VBat Set Point              14.40        CPE;7 acptVBAT
+$CPA:7 Exit Duration               240          CPE;7 acptTIME
+$CPA:7 Exit Amps                   15           CPE;7 acptEXIT
+$CPA:7 Reserved                    0            CPE;7 res1
+$CPO:7 Limit Amps                  0            CPE;7 ocAMPS
+$CPO:7 Exit Duration               0            CPE;7 ocTIME
+$CPO:7 Exit VBat                   0.00         CPE;7 ocVBAT
+$CPO:7 Exit Amps                   0            CPE;7 ocAEXIT
+$CPF:7 VBat Set Point              13.40        CPE;7 floatVBAT
+$CPF:7 Limit Amps                  -1           CPE;7 floatAMPS
+$CPF:7 Exit Duration               0            CPE;7 floatTIME
+$CPF:7 Revert Amps                 0            CPE;7 floatRESUMEA
+$CPF:7 Revert Amp-hours            -10          CPE;7 floatRESUMEAH
+$CPF:7 Revert Volts                12.70        CPE;7 floatRESUMEV
+$CPF:7 Revert SOC                  0            CPE;7 floatSOC
+$CPP:7 Exit Duration               0            CPE;7 pfTIME
+$CPP:7 Revert VBat                 0.00         CPE;7 pfRESUME
+$CPP:7 Revert Amp-hours            0            CPE;7 pfRESUMEAH
+$CPP:7 VBat Set Point              0.00         CPE;7 pfVBAT
+$CPE:7 VBat Set Point              0.00         CPE;7 equalVBAT
+$CPE:7 Max Amps                    0            CPE;7 equalAMPS
+$CPE:7 Exit Duration               0            CPE;7 equalTIME
+$CPE:7 Exit Amps                   0            CPE;7 equalEXIT
+$CPB:7 VBat Comp per 1C            0.000        CPE;7 BatComp
+$CPB:7 Min Comp Temp               0            CPE;7 CompMin
+$CPB:7 Min Charge Temp             -45          CPE;7 MinCharge
+$CPB:7 Max Charge Temp             45           CPE;7 MaxCharge
+$CPB:7 Rdc Volts                   0.00         CPE;7 RdcVolts
+$CPB:7 Rdc Low Temp                -99          CPE;7 RdcLowTemp
+$CPB:7 Rdc High Temp               -99          CPE;7 RdcHighTemp
+$CPB:7 Rdc Amps                    0            CPE;7 RdcAmps
+$CPB:7 Max Bat Amps                0            CPE;7 MaxAmps
+$CPB:7 Max Bat Volts               0.00         CPE;7 MaxBatVolts
+$CPA:8 VBat Set Point              14.00        CPE;8 acptVBAT
+$CPA:8 Exit Duration               30           CPE;8 acptTIME
+$CPA:8 Exit Amps                   0            CPE;8 acptEXIT
+$CPA:8 Reserved                    0            CPE;8 res1
+$CPO:8 Limit Amps                  0            CPE;8 ocAMPS
+$CPO:8 Exit Duration               0            CPE;8 ocTIME
+$CPO:8 Exit VBat                   0.00         CPE;8 ocVBAT
+$CPO:8 Exit Amps                   0            CPE;8 ocAEXIT
+$CPF:8 VBat Set Point              13.30        CPE;8 floatVBAT
+$CPF:8 Limit Amps                  0            CPE;8 floatAMPS
+$CPF:8 Exit Duration               0            CPE;8 floatTIME
+$CPF:8 Revert Amps                 0            CPE;8 floatRESUMEA
+$CPF:8 Revert Amp-hours            0            CPE;8 floatRESUMEAH
+$CPF:8 Revert Volts                13.00        CPE;8 floatRESUMEV
+$CPF:8 Revert SOC                  0            CPE;8 floatSOC
+$CPP:8 Exit Duration               0            CPE;8 pfTIME
+$CPP:8 Revert VBat                 0.00         CPE;8 pfRESUME
+$CPP:8 Revert Amp-hours            0            CPE;8 pfRESUMEAH
+$CPP:8 VBat Set Point              0.00         CPE;8 pfVBAT
+$CPE:8 VBat Set Point              0.00         CPE;8 equalVBAT
+$CPE:8 Max Amps                    0            CPE;8 equalAMPS
+$CPE:8 Exit Duration               0            CPE;8 equalTIME
+$CPE:8 Exit Amps                   0            CPE;8 equalEXIT
+$CPB:8 VBat Comp per 1C            0.000        CPE;8 BatComp
+$CPB:8 Min Comp Temp               0            CPE;8 CompMin
+$CPB:8 Min Charge Temp             0            CPE;8 MinCharge
+$CPB:8 Max Charge Temp             45           CPE;8 MaxCharge
+$CPB:8 Rdc Volts                   0.00         CPE;8 RdcVolts
+$CPB:8 Rdc Low Temp                -99          CPE;8 RdcLowTemp
+$CPB:8 Rdc High Temp               -99          CPE;8 RdcHighTemp
+$CPB:8 Rdc Amps                    0            CPE;8 RdcAmps
+$CPB:8 Max Bat Amps                0            CPE;8 MaxAmps
+$CPB:8 Max Bat Volts               0.00         CPE;8 MaxBatVolts

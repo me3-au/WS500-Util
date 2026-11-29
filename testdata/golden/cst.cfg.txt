@@ -1,0 +1,8 @@
+# Configuration read back from a WS500 regulator
+#
+#     Imported 2026-11-29 by WS500 Util (test) from readout_guide_cst.log
+#     Read from: CST
+#     Password: never read back into files (the $SCN password slot is empty, which
+#     leaves the regulator's password unchanged when this file is sent).
+#
+$CCN: 0,2,70,1,1,1,1,0,0,0,0.00,0,1,0@

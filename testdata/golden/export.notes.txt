@@ -1,0 +1,1 @@
+[Check] EXPERIMENTAL: the field mapping has not yet been checked against a file made by the Wakespeed app. Open it in the app and check every value before sending it to a regulator.

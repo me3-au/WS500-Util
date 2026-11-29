@@ -1,0 +1,68 @@
+HOW TO SEND "ALT_APS160v14" TO A WS500 (PuTTY or a terminal app)
+Generated 2026-11-29 by WS500 Util (test).
+
+This CHANGES the regulator's configuration. Read every step first.
+
+Before you start
+  - Engine off. The regulator restarts at the end.
+  - Read and save the current config first (Help > How to read the
+    config) so you can go back.
+  - Check the values in WS500 Util against your battery and alternator
+    data. Wrong charge voltages can damage batteries.
+  - Terminal setup is the same as for reading: 115200, local echo on,
+    logging on (the log is your record of what was sent).
+
+Warnings for this file
+  [Note] $SCN Reg Password: password slot is empty, so the regulator keeps its current password.
+
+1. Open the terminal session.
+
+2. Send these 13 lines ONE AT A TIME. After each line wait for the
+   reply:
+     AOK;   accepted - send the next line
+     NAK;   rejected - STOP here. Do not send $RBT:@. Check the line
+            and the regulator's firmware version.
+     nothing after about 5 seconds - STOP and check the connection.
+            Do not keep resending.
+   In PuTTY: copy a line, right-click in the PuTTY window to paste it,
+   then press Enter.
+
+$DEP: AREG2.2.2@
+$CCN: 1,1,70,1,0,0,1,18,0,0,0.00,0,0,0@
+$SCA: 0,110,0.23,0.23,0.09,0,0,0,10000,1,0,15,1,0,0@
+$SCT: 16,3.100,0,1,0@
+$SCN: 1,ALT_APS160v14,@
+$SCO: 8,-0.00,4.00,0,0,0@
+$CNG: 0,3300,0.2,0.2,0.2,0.45,0.42,0.47,0.38,0.04@
+$CPA:8 14.0,30,0,0@
+$CPO:8 0,0,0.00,0@
+$CPF:8 13.30,0,0,0,0,13.00,0@
+$CPP:8 0,0.00,0,0.00@
+$CPE:8 0.00,0,0,0@
+$CPB:8 0.000,0,0,45,0.00,-99,-99,0,0@
+
+3. When every line got AOK; send the restart command. The guide says
+   changes are stored and used only after it:
+
+$RBT:@
+
+   The regulator restarts (up to 10 seconds).
+
+4. Check the result: read the config back
+
+$RAS:@
+$RCP:7@
+$RCP:8@
+
+   and import that log into WS500 Util (Import > Regulator readout).
+   Compare it with this file.
+
+Notes
+  - Lines starting $CPx:7 / $CPx:8 change custom charge profiles 7 and 8.
+    They are only used when the DIP switches or $SCO CP_Index select
+    that profile.
+  - An empty password slot at the end of $SCN leaves the regulator's
+    password unchanged.
+  - If the regulator answers NAK; to everything, it may be locked
+    ($SCO Lockout). Clearing a lockout needs $MSR: with the password,
+    which resets everything to factory defaults.

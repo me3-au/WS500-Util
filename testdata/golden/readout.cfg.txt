@@ -1,0 +1,27 @@
+# Configuration read back from a WS500 regulator
+#
+#     Imported 2026-11-29 by WS500 Util (test) from readout_ALT_APS160v14.log
+#     Firmware: AREG2.6.1
+#     Device ID: 0123456789
+#     Read from: SCV, CST, ENG, NPC, SST, CPE 7, CPE 8
+#     Password: never read back into files (the $SCN password slot is empty, which
+#     leaves the regulator's password unchanged when this file is sent).
+#
+$CCN: 1,1,70,1,0,0,1,18,0,0,0.00,0,0,0@
+$SCA: 0,110,0.23,0.23,0.09,0,0,0,10000,1,0,15,1,0,0@
+$SCT: 16,3.100,0,1,0@
+$SCN: 1,ALT_APS160v14,@
+$SCO: 8,-0.00,4.00,0,0,0,0@
+$CNG: 0.00,3300,0.20,0.20,0.20,0.45,0.42,0.47,0.38,0.04,0@
+$CPA:7 14.40,240,15,0@
+$CPO:7 0,0,0.00,0@
+$CPF:7 13.40,-1,0,0,-10,12.70,0@
+$CPP:7 0,0.00,0,0.00@
+$CPE:7 0.00,0,0,0@
+$CPB:7 0.000,0,-45,45,0.00,-99,-99,0,0,0.00@
+$CPA:8 14.00,30,0,0@
+$CPO:8 0,0,0.00,0@
+$CPF:8 13.30,0,0,0,0,13.00,0@
+$CPP:8 0,0.00,0,0.00@
+$CPE:8 0.00,0,0,0@
+$CPB:8 0.000,0,0,45,0.00,-99,-99,0,0,0.00@

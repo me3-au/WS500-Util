@@ -1,0 +1,29 @@
+# Configuration converted from a Wakespeed app file
+#
+#     Imported 2026-11-29 by WS500 Util (test) from app_config_ALT_APS160v14.json
+#     App config: ALT_APS160v14 / WS500 / Nov 29, 2026 (app file version 1.10.2)
+#     Battery: Winston WB-LYP200AHA, 2 x 200 Ah
+#     Battery notes: Test fixture battery.
+#     Alternator: APS 160H-48
+#     Alternator notes: 48/51V - 160A.
+#     BMS: REC Q BMS 16S
+#     BMS notes: Test fixture BMS.
+#     DCDC: Wakespeed WS48-12X
+#     DCDC notes: Test fixture DC-DC.
+#     Installer notes: Test fixture - not a real installation.
+#     Password: not copied from the app file (the $SCN password slot is empty, which
+#     leaves the regulator's password unchanged when this file is sent).
+#
+$CCN: 1,1,70,1,0,0,1,18,0,0,0.00,0,0,0@
+$SCA: 0,110,0.23,0.23,0.09,0,0,0,10000,1,0,15,1,0,0@
+$SCT: 16,3.100,0,1,0@
+$SCN: 1,ALT_APS160v14,@
+$SCO: 8,-0.00,4.00,0,0,0,0@
+$CNG: 0.00,3300,0.20,0.20,0.20,0.45,0.42,0.47,0.38,0.04,0@
+$DEP: AREG2.2.2@
+$CPA:8 14.00,30,0,0@
+$CPO:8 0,0,0.00,0@
+$CPF:8 13.30,0,0,0,0,13.00,0@
+$CPP:8 0,0.00,0,0.00@
+$CPE:8 0.00,0,0,0@
+$CPB:8 0.000,0,0,45,0.00,-99,-99,0,0,0.00@
