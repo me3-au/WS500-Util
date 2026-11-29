@@ -18,6 +18,16 @@ Prebuilt Windows binaries are on the **[Releases page](https://github.com/me3-au
 
 ---
 
+## Web version
+
+A browser version is planned for **ws500.nfbr.net**. It edits the same files with the same schema, and needs no install.
+
+- **Private.** The file is read and written by your browser. Nothing is uploaded.
+- **Saving.** In Chrome and Edge, "Apply to file" saves straight back to the file you opened. Firefox and Safari can't write files in place, so Apply keeps the change and **Download** saves the file.
+- **Phones and tablets.** The layout reflows to one column.
+
+---
+
 ## What it does
 
 For users editing a Wakespeed config file:
@@ -76,6 +86,20 @@ python test_roundtrip.py
 ```
 
 Headless tests covering: parsing, byte-identical no-edit round-trip, single-field edit produces a single-line diff, voltage display/save conversion, validation rejection, save-twice idempotency, CRLF round-trip, `set_header_block` line-index shifting, type-aware value comparison, `gt`/`gte`/`lt`/`lte` operators, RPM bucket prefix derivation, and header canonicalization.
+
+### Web version (`web/`)
+
+No build step and no dependencies. ES modules need a web server, not `file://`. From the repo root:
+
+```
+python -m http.server 8765
+```
+
+Then open http://localhost:8765/web/. Web parser tests (Node 22+):
+
+```
+node --test web/test/ws_config.test.mjs
+```
 
 ### Packaging
 

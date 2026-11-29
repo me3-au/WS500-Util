@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WS500 Util</title>
+  <meta name="description" content="Browser editor for Wakespeed WS500 / WS500-Pro configuration files. Runs locally - nothing is uploaded.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6bcb'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="22" height="22"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="var(--surface)"/></svg>
+      </span>
+      <span class="brand-name">WS500 Util</span>
+      <span class="brand-version" id="app-version"></span>
+    </div>
+    <div class="doc">
+      <span class="doc-name" id="doc-name"></span>
+      <span class="unsaved-dot" id="unsaved-dot" title="Unsaved changes" hidden></span>
+    </div>
+    <nav class="actions" aria-label="File">
+      <button class="btn" id="btn-open" type="button">Open</button>
+      <button class="btn" id="btn-save" type="button" disabled>Save</button>
+      <button class="btn" id="btn-save-as" type="button" disabled>Save as</button>
+      <button class="btn ghost" id="btn-about" type="button" aria-label="About">About</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" hidden>
+      <label class="nav-select-wrap">
+        <span class="sr-only">Page</span>
+        <select id="nav-select"></select>
+      </label>
+      <nav class="nav" id="nav" aria-label="Config sections"></nav>
+    </aside>
+    <main class="main" id="main">
+      <section class="welcome"><p class="muted">Loading...</p></section>
+    </main>
+  </div>
+
+  <footer class="statusbar"><span class="status" id="status" role="status">Open a WS500 config file to begin.</span></footer>
+  <div class="drop-overlay" aria-hidden="true"><div>Drop the config file to open it</div></div>
+
+  <noscript><p style="padding:1rem">WS500 Util needs JavaScript.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
