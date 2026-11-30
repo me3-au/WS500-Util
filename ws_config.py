@@ -69,6 +69,17 @@ def schema_by_code(schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {cmd["code"]: cmd for cmd in schema["commands"]}
 
 
+def guide_link(schema: dict[str, Any], spec: dict[str, Any]) -> tuple[str, int] | None:
+    """(url, page) that opens the guide PDF at the command's definition, or
+    None when the schema has no guide URL or the command has no page.
+    `#page=N` works in Chrome, Edge and Firefox; Safari opens page 1."""
+    url = schema.get("_meta", {}).get("guide_url")
+    page = spec.get("guide_page")
+    if not url or not isinstance(page, int) or isinstance(page, bool) or page < 1:
+        return None
+    return f"{url}#page={page}", page
+
+
 # ---------------------------------------------------------------------------
 # Parsed file model
 # ---------------------------------------------------------------------------

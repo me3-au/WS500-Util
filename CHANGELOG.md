@@ -7,6 +7,10 @@ All notable changes to this project. Format loosely follows
 ## [Unreleased]
 
 ### Added
+- **Guide page links:** each command page has a "Guide p.N" link that opens
+  the Wakespeed Communications and Configuration Guide PDF on wakespeed.com at
+  that command's section. The schema carries `_meta.guide_url` and a
+  `guide_page` per command. Safari ignores the page and opens page 1.
 - **Import > Regulator readout (PuTTY log):** turns the regulator's replies to
   `$RAS:@`, `$RCP:7@`, `$RCP:8@` into a config file, with a report of where
   every value came from and what to check. The password is never imported, and

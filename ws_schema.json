@@ -1,8 +1,10 @@
 {
   "_meta": {
     "guide": "Wakespeed Communications and Configuration Guide v2.6.1",
+    "guide_url": "https://www.wakespeed.com/wp-content/uploads/Wakespeed-Communications-and-Configuration-Guide-v2.6.1-1.pdf",
     "doc": "See CLAUDE.md for the full schema key reference. Short list below.",
-    "command_keys": ["code", "title", "summary", "profile", "fields"],
+    "command_keys": ["code", "title", "summary", "profile", "guide_page", "fields"],
+    "guide_page": "page in the guide PDF (guide_url) where the command is defined. The editors link to guide_url#page=N",
     "field_keys": {
       "name":     "required - displayed label",
       "type":     "int | float | string | csv_strings",
@@ -29,6 +31,7 @@
       "title": "CAN Configuration",
       "summary": "CAN bus identity, protocol enables, and remote sensing setup.",
       "profile": false,
+      "guide_page": 77,
       "fields": [
         {"name": "Battery Instance Override", "type": "int",   "min": 0,    "max": 100,   "default": 0,     "direction": "Internal", "desc": "Battery instance this device is associated with (1..100). 0 = use DIP switches."},
         {"name": "Device Instance",           "type": "int",   "min": 1,    "max": 13,    "default": 1,     "direction": "Tx",       "desc": "Charger instance number. Should be unique per regulator. Used by external displays to distinguish multiple WS500s on the bus."},
@@ -108,6 +111,7 @@
       "title": "Alternator / System",
       "summary": "Alternator limits, derates, shunt, idle, warmup, required sensors.",
       "profile": false,
+      "guide_page": 60,
       "fields": [
         {"name": "BTS2ATS",            "type": "int",   "min": 0,    "max": 1,     "default": 0,    "desc": "1=use Battery Temp Sensor as 2nd Alternator Temp Sensor."},
         {"name": "Alt Target Temp",    "type": "int",   "min": 15,   "max": 150,   "default": 95,   "desc": "Alternator target operating temperature (deg C). +10% triggers fault."},
@@ -168,6 +172,7 @@
       "title": "Tachometer",
       "summary": "Alternator poles, drive ratio, tach-mode field floor.",
       "profile": false,
+      "guide_page": 68,
       "fields": [
         {"name": "Alt Poles",                "type": "int",   "min": 2,   "max": 25,    "default": 12,   "desc": "Number of poles in the alternator."},
         {"name": "Eng/Alt Drive Ratio",      "type": "float", "min": 0.5, "max": 50.0,  "default": 2.83, "decimals": 3, "desc": "Engine pulley dia / Alt pulley dia."},
@@ -183,6 +188,7 @@
       "title": "Name / Password",
       "summary": "Wireless enable, regulator name, password.",
       "profile": false,
+      "guide_page": 74,
       "fields": [
         {"name": "Enable Wireless", "type": "int",    "min": 0, "max": 1,  "default": 1,        "desc": "1 = enable Bluetooth (WS500 Pro)."},
         {"name": "Reg Name",        "type": "string", "max_len": 18,       "default": "WS500",  "desc": "CAN ID name. No spaces, comma, or @."},
@@ -194,6 +200,7 @@
       "title": "Overrides",
       "summary": "DIP overrides, system voltage, lockout, Feature-In/Out behavior.",
       "profile": false,
+      "guide_page": 70,
       "fields": [
         {"name": "CP_Index",          "type": "int",   "min": 0,    "max": 8,    "default": 0,   "desc": "Charge Profile select (1..8). 0 = use DIP. <b>8 = Custom, most use Custom, other Legacy.</b>"},
         {"name": "BC_Index",          "type": "float", "min": -10.0,"max": 10.0, "default": 0.0, "decimals": 2, "as": "text", "desc": "Battery Capacity multiplier. 0 = use DIP switches. Negative = ignore CAN-supplied value too. Literal text editor to preserve signed zero (-0.00 vs 0.00)."},
@@ -251,6 +258,7 @@
       "title": "Engine Configuration",
       "summary": "J1939 load cap, RPM-based White-Space (RFM), EGT setpoint.",
       "profile": false,
+      "guide_page": 46,
       "fields": [
         {"name": "J1939MaxLoad", "type": "float", "min": 0.0,    "max": 1.2,   "default": 0.0,  "decimals": 2, "desc": "Max allowed J1939 engine load fraction (PGN 61443). 0 = disabled."},
         {"name": "RFM_RPM",      "type": "int",   "min": -10000, "max": 10000, "default": 0,
@@ -276,6 +284,7 @@
       "title": "Dependency",
       "summary": "Required device/firmware (e.g. AREG2.4.2).",
       "profile": false,
+      "guide_page": 56,
       "fields": [
         {"name": "Version(s)", "type": "csv_strings", "default": "", "desc": "Comma-separated dependency tags. mmmmxx.yy.zz - e.g. AREG2.4.2, DCDC2.4.3."}
       ]
@@ -285,6 +294,7 @@
       "title": "Charge Profile - ACCEPT",
       "summary": "Bulk/Accept transition and exit conditions.",
       "profile": true,
+      "guide_page": 48,
       "fields": [
         {"name": "VBat Set Point",  "type": "float", "min": 0.0, "max": 16.5, "default": 14.4, "decimals": 2, "scale": "V", "desc": "Acceptance voltage. 12V-normalized in file."},
         {"name": "Exit Duration",   "type": "int",   "min": 0,   "max": 600,  "default": 200,  "desc": "Minutes in Accept before moving to Overcharge. 0 = no time exit."},
@@ -297,6 +307,7 @@
       "title": "Charge Profile - OVERCHARGE",
       "summary": "Optional finish phase between Accept and Float. Set Limit Amps = 0 to disable Overcharge.",
       "profile": true,
+      "guide_page": 49,
       "fields": [
         {"name": "Limit Amps",   "type": "int",   "min": -5,  "max": 200,  "default": 0,    "scale": "A", "desc": "Regulated amps in OC. 0 = disable OC (greys out the rest). -1 = special mode (see guide). 500Ah-normalized."},
         {"name": "Exit Duration","type": "int",   "min": 0,   "max": 600,  "default": 0,    "disabled_when": {"field": "Limit Amps", "values": [0]}, "desc": "Minutes before exit to Float."},
@@ -309,6 +320,7 @@
       "title": "Charge Profile - FLOAT",
       "summary": "Float voltage, current cap, revert-to-Bulk triggers.",
       "profile": true,
+      "guide_page": 50,
       "fields": [
         {"name": "VBat Set Point",   "type": "float", "min": 0.0,  "max": 16.5, "default": 13.3, "decimals": 2, "scale": "V", "desc": "Float voltage. 0 = stop charging in Float. 12V-normalized."},
         {"name": "Limit Amps",       "type": "int",   "min": -1,   "max": 50,   "default": -1,   "scale": "A", "desc": "Amp cap in Float. -1 = no cap, voltage-only. 500Ah-normalized."},
@@ -324,6 +336,7 @@
       "title": "Charge Profile - POST-FLOAT",
       "summary": "After Float: timer and revert-to-Bulk triggers.",
       "profile": true,
+      "guide_page": 52,
       "fields": [
         {"name": "Exit Duration",    "type": "int",   "min": 0,    "max": 30000,"default": 0,   "desc": "Minutes in Post-Float before re-entering Bulk. 0 = stay."},
         {"name": "Revert VBat",      "type": "float", "min": 0.0,  "max": 16.5, "default": 0.0, "decimals": 2, "scale": "V", "desc": "VBat below which to revert to Bulk. 0 = disabled. 12V-normalized."},
@@ -336,6 +349,7 @@
       "title": "Charge Profile - EQUALIZE",
       "summary": "Equalization voltage, amp cap, time/amp exits. Set VBat Set Point = 0 to disable Equalize.",
       "profile": true,
+      "guide_page": 36,
       "fields": [
         {"name": "VBat Set Point", "type": "float", "min": 0.0, "max": 20.0, "default": 0.0, "decimals": 2, "scale": "V", "desc": "Equalize voltage. 0 = disable Equalize (greys out the rest). 12V-normalized."},
         {"name": "Max Amps",       "type": "int",   "min": 0,   "max": 50,   "default": 0,   "scale": "A", "disabled_when": {"field": "VBat Set Point", "values": [0, 0.0]}, "desc": "Optional amp cap. 0 = no cap. 500Ah-normalized."},
@@ -348,6 +362,7 @@
       "title": "Charge Profile - BATTERY",
       "summary": "Temp comp, charge temp limits, reduced-charge, hard caps.",
       "profile": true,
+      "guide_page": 54,
       "fields": [
         {"name": "VBat Comp per 1C", "type": "float", "min": 0.0,  "max": 0.1,  "default": 0.0,  "decimals": 3, "scale": "V", "desc": "V/deg C compensation, 12V-normalized at 25C. 0 = disabled. Scales with system voltage."},
         {"name": "Min Comp Temp",    "type": "int",   "min": -40,  "max": 40,   "default": 0,    "disabled_when": {"field": "VBat Comp per 1C", "values": [0, 0.0]}, "desc": "Stop adding comp at/below this batt temp (deg C)."},

@@ -52,6 +52,8 @@ Editor for Wakespeed WS500 / WS500-Pro config files (`$XXX:` / `$CPx:n` lines, p
 
 ## Schema field conventions (`ws_schema.json`)
 
+Per-command keys: `code`, `title`, `summary`, `profile`, `fields`, and `guide_page`, the page in the guide PDF where the command is defined. Command pages link to `_meta.guide_url#page=N` (`wc.guide_link`). The page numbers are for guide v2.6.1. When the guide changes, update `_meta.guide_url` and re-check every `guide_page` as part of the field audit.
+
 Per-field keys understood by the parser/UI:
 
 - `name` (required), `type` (`int` | `float` | `string` | `csv_strings`)

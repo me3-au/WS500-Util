@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import sys
 from datetime import date
+from html import escape as html_escape
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal, QPoint, QRect, QSize, QRegularExpression, QUrl
@@ -1075,7 +1076,8 @@ class CommandPage(QWidget):
     # (value_string | None, spec | None).
     global_lookup = None
 
-    def __init__(self, cmd: wc.CommandLine, schema: dict, sv: float, parent=None):
+    def __init__(self, cmd: wc.CommandLine, schema: dict, sv: float,
+                 guide: tuple[str, int] | None = None, parent=None):
         super().__init__(parent)
         self.cmd = cmd
         self.schema = schema   # the command spec from ws_schema.json
@@ -1088,7 +1090,21 @@ class CommandPage(QWidget):
         tf.setPointSize(14)
         tf.setBold(True)
         title.setFont(tf)
-        outer.addWidget(title)
+        if guide:
+            # Link to the command's page in the manufacturer's guide PDF.
+            url, page = guide
+            title_row = QHBoxLayout()
+            title_row.addWidget(title)
+            title_row.addStretch(1)
+            link = QLabel(f"<a href='{html_escape(url, quote=True)}'>Guide p.{page} ↗</a>")
+            link.setTextFormat(Qt.RichText)
+            link.setOpenExternalLinks(True)
+            link.setToolTip(f"Open the {ver.GUIDE_TITLE} v{ver.GUIDE_VERSION} "
+                            f"at page {page} (Safari opens page 1)")
+            title_row.addWidget(link)
+            outer.addLayout(title_row)
+        else:
+            outer.addWidget(title)
 
         if schema.get("summary"):
             sub = QLabel(schema["summary"])
@@ -2095,7 +2111,7 @@ class MainWindow(QMainWindow):
                     })
                     label = f"  ${c.code}" + (f":{c.profile}" if c.profile is not None else "")
                     self.sidebar.addItem(QListWidgetItem(label))
-                    page = CommandPage(c, spec, sv)
+                    page = CommandPage(c, spec, sv, wc.guide_link(self.schema_full, spec))
                     page.global_lookup = self._global_value_lookup
                     page.dirtyChanged.connect(self._on_command_applied)
                     page.pageValueChanged.connect(self._on_any_page_changed)

@@ -265,6 +265,23 @@ def test_canonicalize_header():
     print("[OK] canonicalize_header prepends '#' to bare lines")
 
 
+def test_guide_link():
+    schema = wc.load_schema()
+    base = schema["_meta"]["guide_url"]
+    assert base.startswith("https://") and base.endswith(".pdf")
+    # Every command points at a page inside the guide.
+    for cmd in schema["commands"]:
+        page = cmd.get("guide_page")
+        assert isinstance(page, int) and 1 <= page <= 127, (cmd["code"], page)
+        assert wc.guide_link(schema, cmd) == (f"{base}#page={page}", page)
+    assert wc.guide_link(schema, wc.schema_by_code(schema)["CPA"])[1] == 48
+    # No link without a page or a URL.
+    assert wc.guide_link(schema, {"code": "XYZ"}) is None
+    assert wc.guide_link(schema, {"guide_page": True}) is None
+    assert wc.guide_link({"_meta": {}}, {"guide_page": 48}) is None
+    print("[OK] guide_link builds guide_url#page=N for every command")
+
+
 def main():
     tests = [
         test_parse_sample,
@@ -280,6 +297,7 @@ def main():
         test_compare_numeric,
         test_rpm_bucket_prefix,
         test_canonicalize_header,
+        test_guide_link,
     ]
     fail = 0
     for t in tests:
